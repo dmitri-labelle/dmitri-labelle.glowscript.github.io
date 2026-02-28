@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Euclid's Elements — Proposition 47</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inconsolata:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --parchment: #f5f0e8; --parchment-dark: #e8e0cc;
+      --ink: #1a1610; --ink-light: #3d3528;
+      --gold: #b8922a; --rule: #f5f0e8;
+      --shadow: rgba(26,22,16,0.12); --red-accent: #8b2e2e;
+    }
+    canvas {
+        display: block;
+    }
+    .glowscript {
+        background-color: #f5f0e8 !important;
+        color: #1a1610 !important;
+    }
+    .glowscript div {
+        background-color: #f5f0e8 !important;
+        color: #1a1610 !important;
+    }
+    .sim-wrap {
+        border: 1px solid var(--rule);
+        border-radius: 2px;
+        overflow: hidden;
+        background-color: #f5f0e8  !important; 
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--parchment) !important ; color: var(--ink);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 300; line-height: 1.7; overflow-x: hidden;
+    }
+    header {
+      position: relative; z-index: 10; padding: 4rem 2rem 3rem;
+      text-align: center; border-bottom: 1px solid var(--rule);
+      background: linear-gradient(180deg, var(--parchment-dark) 0%, var(--parchment) 100%);
+    }
+    header::after {
+      content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+      width: 80px; height: 2px; background: var(--gold);
+    }
+    .eyebrow {
+      font-family: 'Inconsolata', monospace; font-size: 0.68rem;
+      letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.2rem; opacity: 0; animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+    h1 {
+      font-family: 'IM Fell English', Georgia, serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 400; line-height: 1.15;
+      opacity: 0; animation: fadeUp 0.8s ease forwards 0.4s;
+    }
+    h1 em { font-style: italic; color: var(--red-accent); }
+    .header-sub {
+      margin: 1.2rem auto 0; font-size: 1.05rem; font-style: italic;
+      color: var(--ink-light); max-width: 540px;
+      opacity: 0; animation: fadeUp 0.8s ease forwards 0.6s;
+    }
+    .header-meta {
+      margin-top: 1.5rem; font-family: 'Inconsolata', monospace;
+      font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--rule);
+      opacity: 0; animation: fadeUp 0.8s ease forwards 0.8s;
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 0 2rem 6rem; }
+    .divider { display: flex; align-items: center; gap: 1rem; max-width: 300px; margin: 0 auto; padding: 2.5rem 0; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%); }
+    .divider-sym { font-family: 'IM Fell English', serif; font-size: 1.1rem; color: var(--gold); }
+    .proof-section { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .proof-section.visible { opacity: 1; transform: translateY(0); }
+    .proof-header { display: flex; align-items: baseline; gap: 1.5rem; margin-bottom: 0.5rem; }
+    .proof-num { font-family: 'Inconsolata', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+    h2 { font-family: 'IM Fell English', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 400; line-height: 1.2; }
+    .proof-rule { width: 100%; height: 1px; background: linear-gradient(90deg, var(--gold) 0%, var(--rule) 55%, transparent 100%); margin-bottom: 1.4rem; }
+    .proof-desc { font-size: 1.05rem; color: var(--ink-light); max-width: 700px; margin-bottom: 1.6rem; line-height: 1.85; }
+    .proof-desc strong { font-weight: 600; color: var(--ink); }
+    .theorem { margin: 0 0 1.8rem; padding: 1.1rem 1.5rem; border-left: 2px solid var(--gold); background: var(--parchment-dark) ; font-size: 1.05rem; font-style: italic; }
+    .theorem span { display: block; font-family: 'Inconsolata', monospace; font-style: normal; font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.35rem; }
+    .sim-wrap { border: 1px solid var(--rule); background: var(--parchment) ; border-radius: 2px; overflow: hidden; }
+    footer { text-align: center; padding: 2.5rem; border-top: 1px solid var(--rule); font-family: 'Inconsolata', monospace; font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--rule); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Euclid's Elements</h1>
+  <h2>Book I &middot; Proposition LXVII &nbsp;&middot;&nbsp; GlowScript / VPython</h2>
+</header>
+
+<main>
+    <div class="sim-wrap">
+<div id="glowscript" class="glowscript">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<link type="text/css" href="https://www.glowscript.org/css/redmond/2.1/jquery-ui.custom.css" rel="stylesheet" />
+<link type="text/css" href="https://www.glowscript.org/css/ide.css" rel="stylesheet" />
+<script type="text/javascript" src="https://www.glowscript.org/lib/jquery/2.1/jquery.min.js"></script>
+<script type="text/javascript" src="https://www.glowscript.org/lib/jquery/2.1/jquery-ui.custom.min.js"></script>
+<script type="text/javascript" src="https://www.glowscript.org/package/glow.3.2.min.js"></script>
+<script type="text/javascript" src="https://www.glowscript.org/package/RSrun.3.2.min.js"></script>
+<script type="text/javascript"><!--//--><![CDATA[//><!--
+
+// START JAVASCRIPT
+;(function() {;
+var ρσ_modules = {};
+var prop41_visible, a, b;
+ρσ_modules.pythonize = {};
+
+(function(){
+    function strings() {
+        var string_funcs, exclude, name;
+        string_funcs = set("capitalize strip lstrip rstrip islower isupper isspace lower upper swapcase center count endswith startswith find rfind index rindex format join ljust rjust partition rpartition replace split rsplit splitlines zfill".split(" "));
+        if (!arguments.length) {
+            exclude = (function(){
+                var s = ρσ_set();
+                s.jsset.add("split");
+                s.jsset.add("replace");
+                return s;
+            })();
+        } else if (arguments[0]) {
+            exclude = Array.prototype.slice.call(arguments);
+        } else {
+            exclude = null;
+        }
+        if (exclude) {
+            string_funcs = string_funcs.difference(set(exclude));
+        }
+        var ρσ_Iter0 = string_funcs;
+        ρσ_Iter0 = ((typeof ρσ_Iter0[Symbol.iterator] === "function") ? (ρσ_Iter0 instanceof Map ? ρσ_Iter0.keys() : ρσ_Iter0) : Object.keys(ρσ_Iter0));
+        for (var ρσ_Index0 of ρσ_Iter0) {
+            name = ρσ_Index0;
+            (ρσ_expr_temp = String.prototype)[(typeof name === "number" && name < 0) ? ρσ_expr_temp.length + name : name] = (ρσ_expr_temp = ρσ_str.prototype)[(typeof name === "number" && name < 0) ? ρσ_expr_temp.length + name : name];
+        }
+    };
+    if (!strings.__module__) Object.defineProperties(strings, {
+        __module__ : {value: "pythonize"}
+    });
+
+    ρσ_modules.pythonize.strings = strings;
+})();
+async function __main__() {
+"use strict";
+    var display = canvas;
+    var scene = canvas();
+    scene.background = vec(244/255, 239/255, 231/255);
+
+    var version, print, arange, __name__, type, ρσ_ls, a, b, Red, Yellow, Blue, N_DASH, ρσ_unpack, C, A, B, t_ca, t_cb, t_ab, sq_ca, sq_cb, H0, H1, H2, H3, sq_ab, F, AB_hat_init, AB_perp_init, far_point_init, dash_segs, Magenta, black1, black2, tri1_v0, tri1_v1, tri1_v2, tri1, tri2_v0, tri2_v1, tri2_v2, tri2, prop41_visible, sl_a, wt_sla, wt_a, sl_b, wt_slb, wt_b, wt_c, wt_eq, btn, sl_t1, sl_t2;
+    version = ρσ_list_decorate([ "3.2", "glowscript" ]);
+    Array.prototype['+'] = function(r) {return this.concat(r)}
+    Array.prototype['*'] = function(r) {return __array_times_number(this, r)}
+    window.__GSlang = "vpython";
+    print = GSprint;
+    arange = range;
+    __name__ = "__main__";
+    type = pytype;
+    var strings = ρσ_modules.pythonize.strings;
+
+    strings();
+    "6";
+    a = 1;
+    "7";
+    b = 1;
+    "9";
+    Red = vec(.947, .38, .218);
+    "10";
+    Yellow = vec(.962, .775, .163);
+    "11";
+    Blue = vec(.149, .432, .709);
+    "13";
+    async function get_verts(a, b) {
+        var ρσ_ls, C, A, B;
+        "14";
+        C = vec(0, 0, 0);
+        "15";
+        A = vec(a, 0, 0);
+        "16";
+        B = vec(0, b, 0);
+        "17";
+        return [C, A, B];
+    };
+    if (!get_verts.__argnames__) Object.defineProperties(get_verts, {
+        __argnames__ : {value: ["a", "b"]},
+        __module__ : {value: null}
+    });
+
+    "19";
+    async function hyp_square_verts(A, B) {
+        var ρσ_ls, AB, AB_len, AB_hat, AB_perp, mid, H0, H1, H2, H3;
+        "20";
+        AB = B["-"](1["*"](A));
+        "21";
+        AB_len = mag(AB);
+        "22";
+        AB_hat = norm(AB);
+        "23";
+        AB_perp = vec(AB_hat.y, 1["-u"]()["*"](AB_hat.x), 0);
+        "24";
+        mid = A["+"](B)["/"](2);
+        "25";
+        if (dot(AB_perp, mid)["<"](0)) {
+            "26";
+            AB_perp = 1["-u"]()["*"](AB_perp);
+        }
+        "27";
+        H0 = A;
+        "28";
+        H1 = B;
+        "29";
+        H2 = B["+"](AB_perp["*"](AB_len));
+        "30";
+        H3 = A["+"](AB_perp["*"](AB_len));
+        "31";
+        return [H0, H1, H2, H3];
+    };
+    if (!hyp_square_verts.__argnames__) Object.defineProperties(hyp_square_verts, {
+        __argnames__ : {value: ["A", "B"]},
+        __module__ : {value: null}
+    });
+
+    "33";
+    async function update_seg(cyl, p, ax) {
+        "34";
+        cyl.pos = p;
+        "35";
+        cyl.axis = ax;
+    };
+    if (!update_seg.__argnames__) Object.defineProperties(update_seg, {
+        __argnames__ : {value: ["cyl", "p", "ax"]},
+        __module__ : {value: null}
+    });
+
+    "37";
+    async function foot_of_altitude(C, A, B) {
+        var ρσ_ls, AB_hat;
+        "38";
+        AB_hat = norm(B["-"](1["*"](A)));
+        "39";
+        return A["+"](AB_hat["*"](dot(C["-"](1["*"](A)), AB_hat)));
+    };
+    if (!foot_of_altitude.__argnames__) Object.defineProperties(foot_of_altitude, {
+        __argnames__ : {value: ["C", "A", "B"]},
+        __module__ : {value: null}
+    });
+
+    "41";
+    N_DASH = 16;
+    "43";
+    async function make_dashes(n, col) {
+        var ρσ_ls, segs, i;
+        "44";
+        segs = ρσ_list_decorate([]);
+        "45";
+        for (var ρσ_Index1 = 0; ρσ_Index1["<"](n); ρσ_Index1++) {
+            i = ρσ_Index1;
+            "46";
+            segs.append(ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: vec(0, 0, 0), axis: vec(0, .001, 0), color: col, radius: .022})]));
+        }
+        "47";
+        return segs;
+    };
+    if (!make_dashes.__argnames__) Object.defineProperties(make_dashes, {
+        __argnames__ : {value: ["n", "col"]},
+        __module__ : {value: null}
+    });
+
+    "49";
+    async function update_dashes(segs, start, end) {
+        var ρσ_ls, total, n, dash_frac, t0, i;
+        "50";
+        total = end["-"](1["*"](start));
+        "51";
+        n = len(segs);
+        "52";
+        dash_frac = .5;
+        "53";
+        for (var ρσ_Index2 = 0; ρσ_Index2["<"](n); ρσ_Index2++) {
+            i = ρσ_Index2;
+            "54";
+            t0 = i["/"](n);
+            "55";
+            ρσ_getitem(segs, i).pos = start["+"](total["*"](t0));
+            "56";
+            ρσ_getitem(segs, i).axis = total["*"](dash_frac["/"](n));
+        }
+    };
+    if (!update_dashes.__argnames__) Object.defineProperties(update_dashes, {
+        __argnames__ : {value: ["segs", "start", "end"]},
+        __module__ : {value: null}
+    });
+
+    "58";
+    async function make_tri() {
+        var p0 = ( 0 === arguments.length["-"](1) && arguments[arguments.length["-"](1)] !== null && typeof arguments[arguments.length["-"](1)] === "object" && arguments[arguments.length["-"](1)] [ρσ_kwargs_symbol] === true) ? undefined : arguments[0];
+        var p1 = ( 1 === arguments.length["-"](1) && arguments[arguments.length["-"](1)] !== null && typeof arguments[arguments.length["-"](1)] === "object" && arguments[arguments.length["-"](1)] [ρσ_kwargs_symbol] === true) ? undefined : arguments[1];
+        var p2 = ( 2 === arguments.length["-"](1) && arguments[arguments.length["-"](1)] !== null && typeof arguments[arguments.length["-"](1)] === "object" && arguments[arguments.length["-"](1)] [ρσ_kwargs_symbol] === true) ? undefined : arguments[2];
+        var col = ( 3 === arguments.length["-"](1) && arguments[arguments.length["-"](1)] !== null && typeof arguments[arguments.length["-"](1)] === "object" && arguments[arguments.length["-"](1)] [ρσ_kwargs_symbol] === true) ? undefined : arguments[3];
+        var op = (arguments[4] === undefined || ( 4 === arguments.length["-"](1) && arguments[arguments.length["-"](1)] !== null && typeof arguments[arguments.length["-"](1)] === "object" && arguments[arguments.length["-"](1)] [ρσ_kwargs_symbol] === true)) ? make_tri.__defaults__.op : arguments[4];
+        var ρσ_kwargs_obj = arguments[arguments.length["-"](1)];
+        if (ρσ_kwargs_obj === null || typeof ρσ_kwargs_obj !== "object" || ρσ_kwargs_obj [ρσ_kwargs_symbol] !== true) ρσ_kwargs_obj = {};
+        if (Object.prototype.hasOwnProperty.call(ρσ_kwargs_obj, "op")){
+            op = ρσ_kwargs_obj.op;
+        }
+        var ρσ_ls, v0, v1, v2, t;
+        "60";
+        v0 = ρσ_interpolate_kwargs.call(this, vertex, [ρσ_desugar_kwargs({pos: p0, color: col, normal: vec(0, 0, 1), opacity: op})]);
+        "61";
+        v1 = ρσ_interpolate_kwargs.call(this, vertex, [ρσ_desugar_kwargs({pos: p1, color: col, normal: vec(0, 0, 1), opacity: op})]);
+        "62";
+        v2 = ρσ_interpolate_kwargs.call(this, vertex, [ρσ_desugar_kwargs({pos: p2, color: col, normal: vec(0, 0, 1), opacity: op})]);
+        "63";
+        t = ρσ_interpolate_kwargs.call(this, triangle, [ρσ_desugar_kwargs({vs: ρσ_list_decorate([ v0, v1, v2 ])})]);
+        "64";
+        return [v0, v1, v2, t];
+    };
+    if (!make_tri.__defaults__) Object.defineProperties(make_tri, {
+        __defaults__ : {value: {op:.4}},
+        __handles_kwarg_interpolation__ : {value: true},
+        __argnames__ : {value: ["p0", "p1", "p2", "col", "op"]},
+        __module__ : {value: null}
+    });
+
+    "66";
+    async function update_tri(v0, v1, v2, p0, p1, p2) {
+        "67";
+        v0.pos = p0;
+        "68";
+        v1.pos = p1;
+        "69";
+        v2.pos = p2;
+    };
+    if (!update_tri.__argnames__) Object.defineProperties(update_tri, {
+        __argnames__ : {value: ["v0", "v1", "v2", "p0", "p1", "p2"]},
+        __module__ : {value: null}
+    });
+
+    "71";
+    ρσ_unpack = (await get_verts(a, b));
+ρσ_unpack = ρσ_unpack_asarray(3, ρσ_unpack);
+    C = ρσ_unpack[0];
+    A = ρσ_unpack[1];
+    B = ρσ_unpack[2];
+    "74";
+    t_ca = ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: C, axis: A["-"](1["*"](C)), color: color.white, radius: .023})]);
+    "75";
+    t_cb = ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: C, axis: B["-"](1["*"](C)), color: color.white, radius: .023})]);
+    "76";
+    t_ab = ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: A, axis: B["-"](1["*"](A)), color: color.white, radius: .023})]);
+    "79";
+    sq_ca = ρσ_list_decorate([ ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: C, axis: vec(a, 0, 0), color: Yellow, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: A, axis: vec(0, 1["-u"]()["*"](a), 0), color: Yellow, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: A["+"](vec(0, 1["-u"]()["*"](a), 0)), axis: vec(1["-u"]()["*"](a), 0, 0), color: Yellow, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: C["+"](vec(0, 1["-u"]()["*"](a), 0)), axis: vec(0, a, 0), color: Yellow, radius: .025})]) ]);
+    "87";
+    sq_cb = ρσ_list_decorate([ ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: C["+"](vec(1["-u"]()["*"](b), 0, 0)), axis: vec(b, 0, 0), color: Red, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: B["+"](vec(1["-u"]()["*"](b), 0, 0)), axis: vec(b, 0, 0), color: Red, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: B["+"](vec(1["-u"]()["*"](b), 0, 0)), axis: vec(0, 1["-u"]()["*"](b), 0), color: Red, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: C, axis: vec(0, b, 0), color: Red, radius: .025})]) ]);
+    "95";
+    ρσ_unpack = (await hyp_square_verts(A, B));
+ρσ_unpack = ρσ_unpack_asarray(4, ρσ_unpack);
+    H0 = ρσ_unpack[0];
+    H1 = ρσ_unpack[1];
+    H2 = ρσ_unpack[2];
+    H3 = ρσ_unpack[3];
+    "96";
+    sq_ab = ρσ_list_decorate([ ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: H0, axis: H1["-"](1["*"](H0)), color: Blue, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: H1, axis: H2["-"](1["*"](H1)), color: Blue, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: H2, axis: H3["-"](1["*"](H2)), color: Blue, radius: .025})]), ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: H3, axis: H0["-"](1["*"](H3)), color: Blue, radius: .025})]) ]);
+    "104";
+    F = (await foot_of_altitude(C, A, B));
+    "105";
+    AB_hat_init = norm(B["-"](1["*"](A)));
+    "106";
+    AB_perp_init = vec(AB_hat_init.y, 1["-u"]()["*"](AB_hat_init.x), 0);
+    "107";
+    if (dot(AB_perp_init, A["+"](B)["/"](2))["<"](0)) {
+        "108";
+        AB_perp_init = 1["-u"]()["*"](AB_perp_init);
+    }
+    "109";
+    far_point_init = F["+"](AB_perp_init["*"](mag(B["-"](1["*"](A)))));
+    "110";
+    dash_segs = (await make_dashes(N_DASH, color.yellow));
+    "111";
+    (await update_dashes(dash_segs, C, far_point_init));
+    "114";
+    Magenta = vec(.621, .277, .63);
+    "115";
+    black1 = ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: H3, axis: C["-"](1["*"](H3)), color: Magenta, radius: .03})]);
+    "116";
+    black2 = ρσ_interpolate_kwargs.call(this, cylinder, [ρσ_desugar_kwargs({pos: B, axis: A["+"](vec(0, 1["-u"]()["*"](a), 0))["-"](1["*"](B)), color: Magenta, radius: .03})]);
+    "120";
+    ρσ_unpack = await ρσ_list_decorate(ρσ_interpolate_kwargs.call(this, make_tri, [H3, A, C, Blue].concat([ρσ_desugar_kwargs({op: 0})])));
+ρσ_unpack = ρσ_unpack_asarray(4, ρσ_unpack);
+    tri1_v0 = ρσ_unpack[0];
+    tri1_v1 = ρσ_unpack[1];
+    tri1_v2 = ρσ_unpack[2];
+    tri1 = ρσ_unpack[3];
+    "122";
+    ρσ_unpack = await ρσ_list_decorate(ρσ_interpolate_kwargs.call(this, make_tri, [B, A, A["+"](vec(0, 1["-u"]()["*"](a), 0)), Yellow].concat([ρσ_desugar_kwargs({op: 0})])));
+ρσ_unpack = ρσ_unpack_asarray(4, ρσ_unpack);
+    tri2_v0 = ρσ_unpack[0];
+    tri2_v1 = ρσ_unpack[1];
+    tri2_v2 = ρσ_unpack[2];
+    tri2 = ρσ_unpack[3];
+    "124";
+    prop41_visible = false;
+    "126";
+    async function set_tri_opacity(op) {
+        var ρσ_ls, v;
+        "127";
+        var ρσ_Iter3 = ρσ_list_decorate([ tri1_v0, tri1_v1, tri1_v2, tri2_v0, tri2_v1, tri2_v2 ]);
+        ρσ_Iter3 = ((typeof ρσ_Iter3[Symbol.iterator] === "function") ? (ρσ_Iter3 instanceof Map ? ρσ_Iter3.keys() : ρσ_Iter3) : Object.keys(ρσ_Iter3));
+        for (var ρσ_Index3 of ρσ_Iter3) {
+            v = ρσ_Index3;
+            "128";
+            v.opacity = op;
+        }
+    };
+    if (!set_tri_opacity.__argnames__) Object.defineProperties(set_tri_opacity, {
+        __argnames__ : {value: ["op"]},
+        __module__ : {value: null}
+    });
+
+    "130";
+    async function show_prop41(b_btn) {
+        "131";
+        "132";
+        prop41_visible = !prop41_visible;
+        "133";
+        if (prop41_visible) {
+            "134";
+            b_btn.text = "Hide Prop 41 connection";
+            "135";
+            (await set_tri_opacity(.4));
+            "136";
+            sl_t1.disabled = false;
+            "137";
+            sl_t2.disabled = false;
+            "138";
+            scene.append_to_caption("");
+            "139";
+        } else {
+            "140";
+            b_btn.text = "Show Prop 41 connection";
+            "141";
+            (await set_tri_opacity(0));
+            "142";
+            sl_t1.disabled = true;
+            "143";
+            sl_t2.disabled = true;
+            "144";
+            sl_t1.value = 0;
+            "145";
+            sl_t2.value = 0;
+            "146";
+            (await update_shear_tri1(0));
+            "147";
+            (await update_shear_tri2(0));
+        }
+    };
+    if (!show_prop41.__argnames__) Object.defineProperties(show_prop41, {
+        __argnames__ : {value: ["b_btn"]},
+        __module__ : {value: null}
+    });
+
+    "149";
+    async function get_AB_perp(A, B) {
+        var ρσ_ls, AB_hat, AB_perp;
+        "150";
+        AB_hat = norm(B["-"](1["*"](A)));
+        "151";
+        AB_perp = vec(AB_hat.y, 1["-u"]()["*"](AB_hat.x), 0);
+        "152";
+        if (dot(AB_perp, A["+"](B)["/"](2))["<"](0)) {
+            "153";
+            AB_perp = 1["-u"]()["*"](AB_perp);
+        }
+        "154";
+        return AB_perp;
+    };
+    if (!get_AB_perp.__argnames__) Object.defineProperties(get_AB_perp, {
+        __argnames__ : {value: ["A", "B"]},
+        __module__ : {value: null}
+    });
+
+    "156";
+    async function update_shear_tri1(t) {
+        var ρσ_ls, ρσ_unpack, C2, A2, B2, _, H3_cur, AB_perp, AB_len, target, c_slid;
+        "158";
+        ρσ_unpack = (await get_verts(a, b));
+ρσ_unpack = ρσ_unpack_asarray(3, ρσ_unpack);
+        C2 = ρσ_unpack[0];
+        A2 = ρσ_unpack[1];
+        B2 = ρσ_unpack[2];
+        "159";
+        ρσ_unpack = (await hyp_square_verts(A2, B2));
+ρσ_unpack = ρσ_unpack_asarray(4, ρσ_unpack);
+        _ = ρσ_unpack[0];
+        _ = ρσ_unpack[1];
+        _ = ρσ_unpack[2];
+        H3_cur = ρσ_unpack[3];
+        "160";
+        AB_perp = (await get_AB_perp(A2, B2));
+        "161";
+        AB_len = mag(B2["-"](1["*"](A2)));
+        "162";
+        target = C2["+"](AB_perp["*"](AB_len));
+        "163";
+        c_slid = C2["+"](target["-"](1["*"](C2))["*"](t));
+        "164";
+        (await update_tri(tri1_v0, tri1_v1, tri1_v2, H3_cur, A2, c_slid));
+        "165";
+        (await update_seg(black1, H3_cur, c_slid["-"](1["*"](H3_cur))));
+    };
+    if (!update_shear_tri1.__argnames__) Object.defineProperties(update_shear_tri1, {
+        __argnames__ : {value: ["t"]},
+        __module__ : {value: null}
+    });
+
+    "167";
+    async function update_shear_tri2(t) {
+        var ρσ_ls, ρσ_unpack, C2, A2, B2, start_apex, b_slid;
+        "168";
+        ρσ_unpack = (await get_verts(a, b));
+ρσ_unpack = ρσ_unpack_asarray(3, ρσ_unpack);
+        C2 = ρσ_unpack[0];
+        A2 = ρσ_unpack[1];
+        B2 = ρσ_unpack[2];
+        "169";
+        start_apex = A2["+"](vec(0, 1["-u"]()["*"](a), 0));
+        "170";
+        b_slid = B2["+"](vec(0, 1["-u"]()["*"](b), 0)["*"](t));
+        "171";
+        (await update_tri(tri2_v0, tri2_v1, tri2_v2, b_slid, A2, start_apex));
+        "172";
+        (await update_seg(black2, b_slid, start_apex["-"](1["*"](b_slid))));
+    };
+    if (!update_shear_tri2.__argnames__) Object.defineProperties(update_shear_tri2, {
+        __argnames__ : {value: ["t"]},
+        __module__ : {value: null}
+    });
+
+    "174";
+    async function move_sl_t1(s) {
+        "175";
+        (await update_shear_tri1(s.value));
+    };
+    if (!move_sl_t1.__argnames__) Object.defineProperties(move_sl_t1, {
+        __argnames__ : {value: ["s"]},
+        __module__ : {value: null}
+    });
+
+    "177";
+    async function move_sl_t2(s) {
+        "178";
+        (await update_shear_tri2(s.value));
+    };
+    if (!move_sl_t2.__argnames__) Object.defineProperties(move_sl_t2, {
+        __argnames__ : {value: ["s"]},
+        __module__ : {value: null}
+    });
+
+    "180";
+    async function redraw(a, b) {
+        var ρσ_ls, ρσ_unpack, C, A, B, H0, H1, H2, H3, F, AB_hat, AB_perp, mid_AB, far_point, area_a, area_b, area_c, c;
+        "181";
+        ρσ_unpack = (await get_verts(a, b));
+ρσ_unpack = ρσ_unpack_asarray(3, ρσ_unpack);
+        C = ρσ_unpack[0];
+        A = ρσ_unpack[1];
+        B = ρσ_unpack[2];
+        "183";
+        (await update_seg(t_ca, C, A["-"](1["*"](C))));
+        "184";
+        (await update_seg(t_cb, C, B["-"](1["*"](C))));
+        "185";
+        (await update_seg(t_ab, A, B["-"](1["*"](A))));
+        "187";
+        (await update_seg(ρσ_getitem(sq_ca, 0), C, vec(a, 0, 0)));
+        "188";
+        (await update_seg(ρσ_getitem(sq_ca, 1), A, vec(0, 1["-u"]()["*"](a), 0)));
+        "189";
+        (await update_seg(ρσ_getitem(sq_ca, 2), A["+"](vec(0, 1["-u"]()["*"](a), 0)), vec(1["-u"]()["*"](a), 0, 0)));
+        "190";
+        (await update_seg(ρσ_getitem(sq_ca, 3), C["+"](vec(0, 1["-u"]()["*"](a), 0)), vec(0, a, 0)));
+        "192";
+        (await update_seg(ρσ_getitem(sq_cb, 0), C["+"](vec(1["-u"]()["*"](b), 0, 0)), vec(b, 0, 0)));
+        "193";
+        (await update_seg(ρσ_getitem(sq_cb, 1), B["+"](vec(1["-u"]()["*"](b), 0, 0)), vec(b, 0, 0)));
+        "194";
+        (await update_seg(ρσ_getitem(sq_cb, 2), B["+"](vec(1["-u"]()["*"](b), 0, 0)), vec(0, 1["-u"]()["*"](b), 0)));
+        "195";
+        (await update_seg(ρσ_getitem(sq_cb, 3), C, vec(0, b, 0)));
+        "197";
+        ρσ_unpack = (await hyp_square_verts(A, B));
+ρσ_unpack = ρσ_unpack_asarray(4, ρσ_unpack);
+        H0 = ρσ_unpack[0];
+        H1 = ρσ_unpack[1];
+        H2 = ρσ_unpack[2];
+        H3 = ρσ_unpack[3];
+        "198";
+        (await update_seg(ρσ_getitem(sq_ab, 0), H0, H1["-"](1["*"](H0))));
+        "199";
+        (await update_seg(ρσ_getitem(sq_ab, 1), H1, H2["-"](1["*"](H1))));
+        "200";
+        (await update_seg(ρσ_getitem(sq_ab, 2), H2, H3["-"](1["*"](H2))));
+        "201";
+        (await update_seg(ρσ_getitem(sq_ab, 3), H3, H0["-"](1["*"](H3))));
+        "203";
+        F = (await foot_of_altitude(C, A, B));
+        "204";
+        AB_hat = norm(B["-"](1["*"](A)));
+        "205";
+        AB_perp = vec(AB_hat.y, 1["-u"]()["*"](AB_hat.x), 0);
+        "206";
+        mid_AB = A["+"](B)["/"](2);
+        "207";
+        if (dot(AB_perp, mid_AB)["<"](0)) {
+            "208";
+            AB_perp = 1["-u"]()["*"](AB_perp);
+        }
+        "209";
+        far_point = F["+"](AB_perp["*"](mag(B["-"](1["*"](A)))));
+        "210";
+        (await update_dashes(dash_segs, C, far_point));
+        "212";
+        (await update_seg(black1, H3, C["-"](1["*"](H3))));
+        "215";
+        (await update_seg(black2, B, A["+"](vec(0, 1["-u"]()["*"](a), 0))["-"](1["*"](B))));
+        "218";
+        if (prop41_visible) {
+            "219";
+            (await update_shear_tri1(sl_t1.value));
+            "220";
+            (await update_shear_tri2(sl_t2.value));
+            "221";
+        } else {
+            "222";
+            (await update_shear_tri1(0));
+            "223";
+            (await update_shear_tri2(0));
+        }
+        "225";
+        area_a = a["*"](a);
+        "226";
+        area_b = b["*"](b);
+        "227";
+        area_c = a["*"](a)["+"](b["*"](b));
+        "228";
+        c = mag(B["-"](1["*"](A)));
+        "229";
+        wt_a.text = "  a² = {:1.4f}\n\n".format(area_a);
+        "230";
+        wt_b.text = "  b² = {:1.4f}\n\n".format(area_b);
+        "231";
+        wt_c.text = "  c² = {:1.4f}  (c = {:1.4f})\n\n".format(area_c, c);
+        "232";
+        wt_eq.text = "  a² + b² = {:1.4f} ✓\n\n".format(area_a["+"](area_b));
+    };
+    if (!redraw.__argnames__) Object.defineProperties(redraw, {
+        __argnames__ : {value: ["a", "b"]},
+        __module__ : {value: null}
+    });
+
+    "234";
+    async function move_a(s) {
+        "235";
+        "236";
+        a = s.value;
+        "237";
+        wt_sla.text = "  a = {:1.2f}  ".format(a);
+        "238";
+        (await redraw(a, b));
+    };
+    if (!move_a.__argnames__) Object.defineProperties(move_a, {
+        __argnames__ : {value: ["s"]},
+        __module__ : {value: null}
+    });
+
+    "240";
+    async function move_b(s) {
+        "241";
+        "242";
+        b = s.value;
+        "243";
+        wt_slb.text = "  b = {:1.2f}  ".format(b);
+        "244";
+        (await redraw(a, b));
+    };
+    if (!move_b.__argnames__) Object.defineProperties(move_b, {
+        __argnames__ : {value: ["s"]},
+        __module__ : {value: null}
+    });
+
+    "246";
+    scene.title = "";
+    "247";
+    scene.caption = "";
+    "249";
+    scene.append_to_caption("Leg a (yellow):  ");
+    "250";
+    sl_a = ρσ_interpolate_kwargs.call(this, slider, [ρσ_desugar_kwargs({min: .5, max: 3, value: 1, length: 300, bind: move_a, right: 15})]);
+    "251";
+    wt_sla = ρσ_interpolate_kwargs.call(this, wtext, [ρσ_desugar_kwargs({text: "  a = 1.00  "})]);
+    "252";
+    wt_a = ρσ_interpolate_kwargs.call(this, wtext, [ρσ_desugar_kwargs({text: "  a² = 1.0000\n\n"})]);
+    "254";
+    scene.append_to_caption("Leg b (red):    ");
+    "255";
+    sl_b = ρσ_interpolate_kwargs.call(this, slider, [ρσ_desugar_kwargs({min: .5, max: 4, value: 1, length: 300, bind: move_b, right: 15})]);
+    "256";
+    wt_slb = ρσ_interpolate_kwargs.call(this, wtext, [ρσ_desugar_kwargs({text: "  b = 1.00  "})]);
+    "257";
+    wt_b = ρσ_interpolate_kwargs.call(this, wtext, [ρσ_desugar_kwargs({text: "  b² = 1.0000\n\n"})]);
+    "259";
+    scene.append_to_caption("Hypotenuse c (blue):            ");
+    "260";
+    wt_c = ρσ_interpolate_kwargs.call(this, wtext, [ρσ_desugar_kwargs({text: "  c² = 2.0000  (c = 1.4142)\n\n"})]);
+    "261";
+    wt_eq = ρσ_interpolate_kwargs.call(this, wtext, [ρσ_desugar_kwargs({text: "  a² + b² = 2.0000 ✓\n\n"})]);
+    "264";
+    btn = ρσ_interpolate_kwargs.call(this, button, [ρσ_desugar_kwargs({text: "Show Prop 41 connection", bind: show_prop41})]);
+    "265";
+    scene.append_to_caption("\n\n");
+    "266";
+    scene.append_to_caption("Blue triangle shear (→ half Blue rectangle):  ");
+    "267";
+    sl_t1 = ρσ_interpolate_kwargs.call(this, slider, [ρσ_desugar_kwargs({min: 0, max: .5, value: 0, length: 250, bind: move_sl_t1, right: 15, disabled: true})]);
+    "268";
+    scene.append_to_caption("\n\n");
+    "269";
+    scene.append_to_caption("Yellow triangle shear   (→ half yellow square):    ");
+    "270";
+    sl_t2 = ρσ_interpolate_kwargs.call(this, slider, [ρσ_desugar_kwargs({min: 0, max: 1, value: 0, length: 250, bind: move_sl_t2, right: 15, disabled: true})]);
+};
+if (!__main__.__module__) Object.defineProperties(__main__, {
+    __module__ : {value: null}
+});
+
+;$(function(){ window.__context = { glowscript_container: $("#glowscript").removeAttr("id") }; __main__() })})()
+// END JAVASCRIPT
+
+//--><!]]></script>
+
+<script>
+  const sections = document.querySelectorAll('.proof-section');
+  const observer = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    }),
+    { threshold: 0.1 }
+  );
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
